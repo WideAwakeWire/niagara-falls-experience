@@ -1,0 +1,9 @@
+{
+  "name": "Niagara Falls Experience",
+  "short_name": "Niagara Falls",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071c29",
+  "theme_color": "#092b3c",
+  "description": "Experience the beauty of Niagara Falls."
+}

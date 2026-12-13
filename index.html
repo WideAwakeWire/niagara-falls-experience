@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092b3c">
+<meta name="description" content="A free Niagara Falls viewing app with live camera links and your own saved footage.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Niagara Falls Experience</title>
+<style>
+:root{color-scheme:dark;--bg:#071c29;--panel:#102f40;--text:#f4fbff;--muted:#b6cbd5;--accent:#8bd9e8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b3447,#061722 65%);color:var(--text);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:22px 16px 48px}.eyebrow{letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-size:.75rem}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.04;margin:.35rem 0}.intro{color:var(--muted);max-width:650px}
+.hero{margin:22px 0;border-radius:20px;overflow:hidden;position:relative;min-height:260px;background:#153b4d}
+.hero img{width:100%;height:clamp(260px,48vw,480px);object-fit:cover;display:block}
+.hero:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,12,20,.75))}
+.hero-caption{position:absolute;z-index:1;bottom:18px;left:20px;right:20px;text-shadow:0 2px 8px #000}
+.hero-caption strong{display:block;font-size:clamp(1.4rem,4vw,2.4rem)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:rgba(16,47,64,.92);border:1px solid rgba(185,224,238,.15);border-radius:16px;padding:18px}
+.card h2{margin:0 0 7px;font-size:1.2rem}.muted{color:var(--muted);font-size:.92rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 15px;border-radius:11px;text-decoration:none;font:600  .95rem system-ui;border:1px solid #6baebe;background:#16485d;color:white;cursor:pointer}
+a.btn.primary{background:#d5f5fb;color:#092b3c;border-color:#d5f5fb}
+video{width:100%;max-height:420px;background:#02090e;border-radius:12px;margin-top:12px}
+input[type=file]{max-width:100%;margin-top:12px;color:var(--muted)}
+.note{border-left:3px solid var(--accent);padding:10px 13px;background:rgba(139,217,232,.08);border-radius:0 10px 10px 0;color:var(--muted);font-size:.9rem}
+footer{margin-top:24px;color:var(--muted);font-size:.82rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Canada · Ontario</div>
+  <h1>Niagara Falls<br>Experience</h1>
+  <p class="intro">Enjoy the real falls from your phone, tablet or computer. Start with a live camera, or play footage you have permission to save.</p>
+
+  <section class="hero" aria-label="Niagara Falls photograph">
+    <img src="https://images.unsplash.com/photo-1498307833015-e7b400441eb8?auto=format&fit=crop&w=1800&q=85" alt="Waterfall landscape">
+    <div class="hero-caption"><span class="eyebrow">A natural wonder</span><strong>Feel the power of the water.</strong><span>Horseshoe Falls · Niagara River</span></div>
+  </section>
+
+  <section class="grid" aria-label="Viewing choices">
+    <article class="card">
+      <h2>🔴 Live — Horseshoe Falls</h2>
+      <p class="muted">Open the Niagara Falls Tourism live broadcast. The camera is operated by its provider, so availability and playback are outside this app's control.</p>
+      <div class="actions"><a class="btn primary" href="https://visitniagarafalls.com/niagara-falls-live" target="_blank" rel="noopener">Open live camera ↗</a></div>
+    </article>
+    <article class="card">
+      <h2>🌎 Live — EarthCam panorama</h2>
+      <p class="muted">A second real-camera option. If one broadcast is down, try this provider.</p>
+      <div class="actions"><a class="btn" href="https://www.earthcam.com/cams/canada/niagarafalls/" target="_blank" rel="noopener">Open panorama ↗</a></div>
+    </article>
+    <article class="card">
+      <h2>🌃 Night view</h2>
+      <p class="muted">The live cameras can show the falls' evening illumination when conditions and camera availability allow.</p>
+      <div class="actions"><a class="btn" href="https://www.cliftonhill.com/niagara-falls/livecam" target="_blank" rel="noopener">Try night camera ↗</a></div>
+    </article>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h2>▶ Your saved Niagara footage</h2>
+    <p class="muted">Choose an MP4 video saved on this device. It plays locally in this app and does not upload anywhere. Use footage you own or have permission to use.</p>
+    <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+    <video id="localVideo" controls playsinline hidden></video>
+    <p id="fileStatus" class="muted" aria-live="polite">No local video selected.</p>
+  </section>
+
+  <p class="note" style="margin-top:14px"><strong>Honest fallback:</strong> There is no fake “live” loop here. If all live cameras are offline, choose a saved video above. To make saved footage available offline every time, keep the video on your device and select it when needed.</p>
+  <footer>Free starter app · Live streams belong to their respective operators. Their terms, availability, ads and data use may apply.</footer>
+</main>
+<script>
+const input=document.getElementById('videoFile'), video=document.getElementById('localVideo'), status=document.getElementById('fileStatus');
+let currentUrl='';
+input.addEventListener('change',()=>{
+  if(currentUrl) URL.revokeObjectURL(currentUrl);
+  const file=input.files && input.files[0];
+  if(!file){video.hidden=true;status.textContent='No local video selected.';return;}
+  currentUrl=URL.createObjectURL(file);video.src=currentUrl;video.hidden=false;
+  status.textContent='Ready: '+file.name+' (stored only on this device).';
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body></html>
